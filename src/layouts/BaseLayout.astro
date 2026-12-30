@@ -1,0 +1,120 @@
+---
+import '../styles/global.css';
+import 'katex/dist/katex.min.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  wide?: boolean;
+}
+
+const {
+  title = 'Haidass Lab Notes',
+  description = '一个模型训练者的实验记录。写下模型是怎么训练出来的，也写下那些后来发现自己想错了的事情。',
+  wide = false,
+} = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+const pageTitle = title === 'Haidass Lab Notes' ? title : `${title} · Haidass Lab Notes`;
+
+const navItems = [
+  { label: '文章', href: `${base}/writing` },
+  { label: '模型与数据', href: `${base}/models` },
+  { label: '关于', href: `${base}/about` },
+];
+
+function isActive(href: string) {
+  const norm = href.replace(/\/$/, '') || '/';
+  return pathname === norm || (norm !== base && norm !== '/' && pathname.startsWith(norm + '/'));
+}
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <link rel="alternate" type="application/rss+xml" title="Haidass Lab Notes" href={`${base}/rss.xml`} />
+    <title>{pageTitle}</title>
+    <script is:inline>
+      (() => {
+        const saved = localStorage.getItem('haidass-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="site-shell">
+      <header class="site-header">
+        <div class={`container ${wide ? 'container--wide' : ''}`}>
+          <div class="header-inner">
+            <a class="brand" href={`${base}/`}>
+              <span class="brand-title">Haidass Lab Notes</span>
+              <span class="brand-badge">Lab Log</span>
+            </a>
+            <nav class="site-nav" aria-label="主导航">
+              {navItems.map((item) => (
+                <a class={`nav-link ${isActive(item.href) ? 'active' : ''}`} href={item.href}>
+                  {item.label}
+                </a>
+              ))}
+              <button
+                type="button"
+                id="theme-toggle"
+                class="icon-btn"
+                aria-label="切换浅色或深色主题"
+                title="切换纸质浅色 / 实验暗色"
+              >
+                <span id="theme-label">暗色</span>
+              </button>
+            </nav>
+          </div>
+        </div>
+      </header>
+
+      <main class="site-main">
+        <div class={`container ${wide ? 'container--wide' : ''}`}>
+          <slot />
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        <div class={`container ${wide ? 'container--wide' : ''}`}>
+          <div class="footer-inner">
+            <span>Haidass Lab Notes · Built with Astro</span>
+            <div class="footer-links">
+              <a href="https://github.com/dirtybread" target="_blank" rel="noreferrer">GitHub</a>
+              <a href="https://huggingface.co/Chillilly88" target="_blank" rel="noreferrer">Hugging Face</a>
+              <a href="https://huggingface.co/DALabCommunity" target="_blank" rel="noreferrer">DALabCommunity</a>
+              <a href={`${base}/rss.xml`}>RSS</a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script is:inline>
+      (() => {
+        const btn = document.getElementById('theme-toggle');
+        const label = document.getElementById('theme-label');
+        if (!btn || !label) return;
+        const sync = () => {
+          const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+          label.textContent = isDark ? '纸色' : '暗色';
+        };
+        btn.addEventListener('click', () => {
+          const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          localStorage.setItem('haidass-theme', next);
+          sync();
+        });
+        sync();
+      })();
+    </script>
+  </body>
+</html>

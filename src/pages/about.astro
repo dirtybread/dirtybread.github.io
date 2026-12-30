@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="关于" description="关于 Haidass Lab Notes 与写作原则。">
+  <div class="eyebrow">ABOUT</div>
+  <h1 style="font-family: var(--font-serif); color: var(--text-heading); margin: 0 0 18px;">关于 Haidass Lab Notes</h1>
+
+  <div class="prose">
+    <p>
+      这是一个记录大模型从零训练过程的个人技术博客，重点覆盖小参数语言模型预训练、数据清洗与合成、多模态 / 文生图架构适配、评测对账以及训练工程排障。
+    </p>
+
+    <h2>这里写什么</h2>
+    <ul>
+      <li><strong>亲自跑过的实验</strong>：每一篇都从真实的配置文件、训练日志、报错或分数表出发，而不是泛泛复述论文。</li>
+      <li><strong>保留判断变化</strong>：记录当时为什么那么选、后来发现了什么漏洞，把“观测事实”“实验结论”和“未经验证的直觉”分开写清楚。</li>
+      <li><strong>单篇独立，长期成线</strong>：每一篇尽量让第一次独立训练模型的读者能直接看懂并带走一个检查方法；多篇合起来，慢慢拼出一条完整的训练路线。</li>
+    </ul>
+
+    <h2>公开主页</h2>
+    <ul>
+      <li>GitHub：<a href="https://github.com/dirtybread" target="_blank" rel="noreferrer">github.com/dirtybread</a></li>
+      <li>Hugging Face（个人）：<a href="https://huggingface.co/Chillilly88" target="_blank" rel="noreferrer">huggingface.co/Chillilly88</a></li>
+      <li>Hugging Face（组织）：<a href="https://huggingface.co/DALabCommunity" target="_blank" rel="noreferrer">huggingface.co/DALabCommunity</a></li>
+    </ul>
+  </div>
+</BaseLayout>

@@ -1,0 +1,112 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
+
+function formatDate(d: Date) {
+  return d.toISOString().slice(0, 10);
+}
+---
+
+<BaseLayout title="文章归档" description="Haidass Lab Notes 全部文章，支持关键词与标签筛选。">
+  <div class="eyebrow">WRITING · ARCHIVE</div>
+  <h1 style="font-family: var(--font-serif); color: var(--text-heading); margin: 0 0 12px;">全部文章</h1>
+  <p style="color: var(--text-muted); margin: 0 0 24px;">
+    目前共 {posts.length} 篇。每篇文章都以 Markdown 维护，记录可追溯的实验过程、数据账本与工程排查。
+  </p>
+
+  <input
+    id="post-search"
+    class="search-bar"
+    type="search"
+    placeholder="搜索标题、摘要或标签（例如：合成数据、web-syn、标点密度）…"
+    aria-label="搜索文章"
+  />
+
+  <div class="tag-row" style="margin-bottom: 26px;" id="tag-filter">
+    <button type="button" class="tag-pill active" data-tag="">全部</button>
+    {allTags.map((tag) => (
+      <button type="button" class="tag-pill" data-tag={tag}>
+        #{tag}
+      </button>
+    ))}
+  </div>
+
+  <div id="post-list">
+    {posts.map((post) => (
+      <div
+        class="post-row"
+        data-title={post.data.title.toLowerCase()}
+        data-summary={post.data.summary.toLowerCase()}
+        data-tags={post.data.tags.join(',').toLowerCase()}
+      >
+        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+        <div>
+          <a class="post-row-title" href={`${base}/writing/${post.id}`}>
+            {post.data.title}
+          </a>
+          <p class="post-row-summary">{post.data.summary}</p>
+          <div class="tag-row" style="margin-top: 10px;">
+            {post.data.tags.map((t) => (
+              <span class="tag-pill" style="cursor: default;">#{t}</span>
+            ))}
+          </div>
+        </div>
+        <span class="post-row-series">
+          {post.data.series}{post.data.seriesNo ? ` ${post.data.seriesNo}` : ''}
+        </span>
+      </div>
+    ))}
+  </div>
+
+  <p id="empty-hint" style="display:none; color: var(--text-muted); margin-top: 24px;">
+    没有匹配的文章，换个关键词试试。
+  </p>
+
+  <script is:inline>
+    (() => {
+      const input = document.getElementById('post-search');
+      const rows = [...document.querySelectorAll('#post-list .post-row')];
+      const tagButtons = [...document.querySelectorAll('#tag-filter button')];
+      const emptyHint = document.getElementById('empty-hint');
+      if (!input || !emptyHint) return;
+
+      const params = new URLSearchParams(window.location.search);
+      let activeTag = (params.get('tag') || '').toLowerCase();
+
+      const apply = () => {
+        const q = input.value.trim().toLowerCase();
+        let visible = 0;
+        for (const row of rows) {
+          const text = `${row.dataset.title} ${row.dataset.summary} ${row.dataset.tags}`;
+          const tags = (row.dataset.tags || '').split(',');
+          const matchQ = !q || text.includes(q);
+          const matchT = !activeTag || tags.includes(activeTag);
+          const show = matchQ && matchT;
+          row.style.display = show ? '' : 'none';
+          if (show) visible++;
+        }
+        emptyHint.style.display = visible === 0 ? 'block' : 'none';
+        for (const btn of tagButtons) {
+          const bt = (btn.dataset.tag || '').toLowerCase();
+          btn.classList.toggle('active', bt === activeTag);
+        }
+      };
+
+      input.addEventListener('input', apply);
+      for (const btn of tagButtons) {
+        btn.addEventListener('click', () => {
+          activeTag = (btn.dataset.tag || '').toLowerCase();
+          apply();
+        });
+      }
+      apply();
+    })();
+  </script>
+</BaseLayout>

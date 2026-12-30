@@ -1,0 +1,114 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const allPosts = (await getCollection('writing', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const [featured, ...rest] = allPosts;
+
+function formatDate(d: Date) {
+  return d.toISOString().slice(0, 10);
+}
+---
+
+<BaseLayout title="Haidass Lab Notes">
+  <section class="hero">
+    <div class="eyebrow">HAIDASS LAB NOTES · 个人技术博客</div>
+    <h1>写下模型是怎么训出来的，<br />也写下那些后来发现想错了的事。</h1>
+    <p class="hero-lead">
+      写给第一次独立训练模型的工程师。记录从零搭建语言模型与文生图模型过程中的数据工程、退火配方、评测对账与真实踩坑——每篇解决一个具体问题，长期连成一条完整的训练路线。
+    </p>
+    <div class="hero-meta">
+      <span>语言模型预训练 · 143M</span>
+      <span>文生图 · DiT / 多模态</span>
+      <span>数据工程 · 评测排障</span>
+    </div>
+  </section>
+
+  {featured && (
+    <section>
+      <div class="section-head">
+        <h2>最新手记</h2>
+        <a href={`${base}/writing`}>全部文章 →</a>
+      </div>
+      <article class="featured-card">
+        <div class="post-kicker">
+          <span>{featured.data.series}{featured.data.seriesNo ? ` ${featured.data.seriesNo}` : ''}</span>
+          <span>·</span>
+          <time datetime={featured.data.date.toISOString()}>{formatDate(featured.data.date)}</time>
+          {featured.data.status && (
+            <>
+              <span>·</span>
+              <span>{featured.data.status}</span>
+            </>
+          )}
+        </div>
+        <h3>
+          <a href={`${base}/writing/${featured.id}`}>{featured.data.title}</a>
+        </h3>
+        <p>{featured.data.summary}</p>
+        <div class="tag-row">
+          {featured.data.tags.map((tag) => (
+            <a class="tag-pill" href={`${base}/writing?tag=${encodeURIComponent(tag)}`}>
+              #{tag}
+            </a>
+          ))}
+        </div>
+      </article>
+    </section>
+  )}
+
+  {rest.length > 0 && (
+    <section style="margin-bottom: 44px;">
+      <div class="section-head">
+        <h2>过往记录</h2>
+      </div>
+      <div>
+        {rest.map((post) => (
+          <div class="post-row">
+            <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+            <div>
+              <a class="post-row-title" href={`${base}/writing/${post.id}`}>
+                {post.data.title}
+              </a>
+              <p class="post-row-summary">{post.data.summary}</p>
+            </div>
+            <span class="post-row-series">{post.data.series}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section>
+    <div class="section-head">
+      <h2>公开模型与实验档案</h2>
+      <a href={`${base}/models`}>查看全部 →</a>
+    </div>
+    <div class="card-grid">
+      <div class="info-card">
+        <h3>Haidass1.5-143M</h3>
+        <p>143M 中英双语小语言模型，完整经历数据管线搭建、词表设计、多阶段预训练与退火探索。</p>
+        <div class="card-foot">
+          <span>LLM · 143M</span>
+          <a href="https://huggingface.co/DALabCommunity/Haidass1.5-143M" target="_blank" rel="noreferrer">
+            Hugging Face ↗
+          </a>
+        </div>
+      </div>
+      <div class="info-card">
+        <h3>Haidass-Image-Base 0.6B</h3>
+        <p>从早期原生多模态探索收敛而来的 512px 单流 DiT 文生图底座模型与在线编码流水线。</p>
+        <div class="card-foot">
+          <span>Text-to-Image · 0.6B</span>
+          <a href="https://huggingface.co/DALabCommunity/Haidass-Image-Base-v1_0.6B_512px" target="_blank" rel="noreferrer">
+            Hugging Face ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const models = [
+  {
+    name: 'DALabCommunity / Haidass1.5-143M',
+    tag: '语言模型 · 143M',
+    desc: '中英双语小参数语言模型，围绕数据配比、多阶段预训练与退火持续迭代。',
+    url: 'https://huggingface.co/DALabCommunity/Haidass1.5-143M',
+  },
+  {
+    name: 'DALabCommunity / Haidass-143M-v1',
+    tag: '语言模型 · 早期版本',
+    desc: '早期 143M 预训练基座版本，用于留档和对比后续数据管线与退火策略演进。',
+    url: 'https://huggingface.co/DALabCommunity/Haidass-143M-v1',
+  },
+  {
+    name: 'DALabCommunity / Haidass-Image-Base-v1_0.6B_512px',
+    tag: '文生图 · 0.6B DiT',
+    desc: '单流 DiT 文生图基础模型，采用冻结文本编码器与 VAE，经 256px 到 512px 渐进训练。',
+    url: 'https://huggingface.co/DALabCommunity/Haidass-Image-Base-v1_0.6B_512px',
+  },
+];
+
+const datasets = [
+  {
+    name: 'Chillilly88 / Haidass-exps-data',
+    tag: '实验账本 · 权重与分数',
+    desc: '公开三组单源数据消融实验（0721-ultra-en / 0721-multi / 0721-qa）的最终权重、原始评测 JSON 与曲线 CSV，可供读者自行复算。',
+    url: 'https://huggingface.co/Chillilly88/Haidass-exps-data',
+  },
+  {
+    name: 'Chillilly88 / web-syn',
+    tag: '数据集 · 网页改写合成',
+    desc: '面向预训练数据质量探索的网页改写合成数据集。',
+    url: 'https://huggingface.co/datasets/Chillilly88/web-syn',
+  },
+];
+---
+
+<BaseLayout title="模型与数据" description="公开的 Haidass 系列模型、实验分数档案与数据集索引。">
+  <div class="eyebrow">MODELS &amp; DATASETS</div>
+  <h1 style="font-family: var(--font-serif); color: var(--text-heading); margin: 0 0 12px;">公开模型与数据</h1>
+  <p style="color: var(--text-muted); margin: 0 0 32px;">
+    这里只收录已经公开发布在 Hugging Face 上的权重、实验分数与数据集。文中的非公开中间探索实验会与发布版分开标注。
+  </p>
+
+  <div class="section-head">
+    <h2>模型权重</h2>
+  </div>
+  <div class="card-grid" style="margin-bottom: 42px;">
+    {models.map((item) => (
+      <div class="info-card">
+        <div class="post-kicker" style="margin: 0;">{item.tag}</div>
+        <h3>{item.name}</h3>
+        <p>{item.desc}</p>
+        <div class="card-foot">
+          <a href={item.url} target="_blank" rel="noreferrer">查看 Model Card ↗</a>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <div class="section-head">
+    <h2>实验数据与合成语料</h2>
+  </div>
+  <div class="card-grid">
+    {datasets.map((item) => (
+      <div class="info-card">
+        <div class="post-kicker" style="margin: 0;">{item.tag}</div>
+        <h3>{item.name}</h3>
+        <p>{item.desc}</p>
+        <div class="card-foot">
+          <a href={item.url} target="_blank" rel="noreferrer">打开仓库 ↗</a>
+        </div>
+      </div>
+    ))}
+  </div>
+</BaseLayout>
