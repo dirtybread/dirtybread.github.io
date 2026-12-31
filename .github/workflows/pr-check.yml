@@ -1,0 +1,58 @@
+name: PR Build & Privacy Check
+
+on:
+  pull_request:
+    branches: ['main']
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static site
+        run: npm run build
+
+      - name: Privacy & Markdown formatting guard
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+
+          errors = []
+          # 1. Check source files for accidental private IPs, /mnt paths, or local Windows user paths
+          private_patterns = [
+              (re.compile(r"\b110\.12\d\.\d+\.\d+\b"), "internal IP address"),
+              (re.compile(r"/mnt/models/|/mnt/data\d/|/mnt/shared_"), "internal /mnt path"),
+              (re.compile(r"C:\\\\Users\\\\|C:/Users/"), "local Windows user path"),
+          ]
+          for path in pathlib.Path("src").rglob("*"):
+              if not path.is_file():
+                  continue
+              text = path.read_text(encoding="utf-8", errors="ignore")
+              for pat, label in private_patterns:
+                  if pat.search(text):
+                      errors.append(f"[PRIVACY] {path}: matched {label}")
+
+          # 2. Check built article HTML for accidental literal ** markdown bold tokens
+          for html_path in pathlib.Path("dist/writing").rglob("index.html"):
+              html = html_path.read_text(encoding="utf-8", errors="ignore")
+              # Strip <code...> / <pre...> blocks before checking prose for unrendered **
+              stripped = re.sub(r"<pre\b.*?</pre>|<code\b.*?</code>", "", html, flags=re.S)
+              if "**" in stripped:
+                  errors.append(f"[MARKDOWN] {html_path}: found literal '**' in rendered prose")
+
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print("All privacy and Markdown checks passed.")
+          PY
